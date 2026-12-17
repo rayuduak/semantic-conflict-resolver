@@ -4,6 +4,59 @@ import { RadioTower, ShieldCheck, Loader2, AlertCircle, RefreshCw } from 'lucide
 const STORAGE_KEY = 'smo_demo_access'
 
 /**
+ * Free / consumer mail providers rejected in favour of a work address.
+ *
+ * Matched against the full domain and its registrable parent, so
+ * "gmail.com" also rejects "mail.gmail.com", and the country variants
+ * ("yahoo.co.uk", "hotmail.fr") are caught by the endsWith check below
+ * without needing an entry each.
+ */
+const BLOCKED_EMAIL_DOMAINS = [
+  // Google
+  'gmail.com', 'googlemail.com',
+  // Yahoo
+  'yahoo.com', 'ymail.com', 'rocketmail.com',
+  // Microsoft
+  'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'passport.com',
+  // Apple
+  'icloud.com', 'me.com', 'mac.com',
+  // Privacy-focused consumer mail
+  'proton.me', 'protonmail.com', 'pm.me', 'tutanota.com', 'tuta.io',
+  'hushmail.com', 'fastmail.com',
+  // Other large consumer providers
+  'aol.com', 'gmx.com', 'gmx.net', 'gmx.de', 'mail.com', 'mail.ru',
+  'yandex.com', 'yandex.ru', 'zoho.com', 'inbox.com', 'rediffmail.com',
+  'qq.com', '163.com', '126.com', 'naver.com', 'daum.net',
+  // Disposable / throwaway
+  'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com',
+  'temp-mail.org', 'throwawaymail.com', 'yopmail.com', 'trashmail.com',
+  'sharklasers.com', 'getnada.com', 'dispostable.com', 'maildrop.cc',
+  'fakeinbox.com', 'mailnesia.com', 'spamgourmet.com', 'moakt.com',
+  'emailondeck.com', 'burnermail.io', 'mohmal.com',
+]
+
+/**
+ * True when the address belongs to a free, consumer or disposable
+ * provider. Compares the domain and every parent suffix, so
+ * "foo.gmail.com" is caught alongside "gmail.com", and a trailing-dot
+ * match handles country variants such as "yahoo.co.uk".
+ */
+function isBlockedEmailDomain(email) {
+  const domain = email.split('@').pop()?.toLowerCase().trim()
+  if (!domain) return false
+
+  return BLOCKED_EMAIL_DOMAINS.some((blocked) => {
+    if (domain === blocked) return true
+    // Subdomain of a blocked domain, e.g. mail.gmail.com
+    if (domain.endsWith('.' + blocked)) return true
+    // Country variant: yahoo.co.uk, hotmail.fr, live.com.au …
+    const brand = blocked.split('.')[0]
+    if (domain === brand || domain.startsWith(brand + '.')) return true
+    return false
+  })
+}
+
+/**
  * Build a small arithmetic challenge.
  *
  * This deters naive bots and accidental traffic. It is not a security
@@ -83,6 +136,12 @@ export default function AccessGate({ children }) {
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
         setError('Please enter a valid email address.')
+        return
+      }
+      if (isBlockedEmailDomain(trimmedEmail)) {
+        setError(
+          'Please use your work or organization email address. Free providers such as Gmail, Yahoo and Outlook are not accepted.'
+        )
         return
       }
       if (answer.trim() === '') {
@@ -214,9 +273,12 @@ export default function AccessGate({ children }) {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="jane.doe@company.com"
+              placeholder="jane.doe@yourcompany.com"
               className="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-[#0B192C] border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0082F0]/60 focus:border-[#0082F0]"
             />
+            <p className="text-[11px] text-slate-400 dark:text-slate-500">
+              Work address required &mdash; Gmail, Yahoo, Outlook and similar are not accepted.
+            </p>
           </div>
 
           {/* Organization (optional) */}
