@@ -29,10 +29,16 @@
 # ---- SPA fallback -------------------------------------------------
 # Single-page app: every unmatched path must return index.html so
 # client-side routing and deep links work instead of 404ing.
+#
+# force = false is essential. The AccessGate form POSTs to "/", and
+# Netlify's form handler must receive that request. With force = true
+# the redirect would shadow the handler and submissions would silently
+# vanish into index.html.
 [[redirects]]
   from   = "/*"
   to     = "/index.html"
   status = 200
+  force  = false
 
 # ---- Security headers ---------------------------------------------
 [[headers]]

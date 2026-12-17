@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Netlify form registration</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <!--
+      Netlify's build bot scans deployed HTML for forms. A React form
+      rendered at runtime is invisible to it, so this static stub is
+      what actually registers "demo-access" with Netlify Forms.
+
+      The React landing page posts to this same form name. This page is
+      never linked and is not meant to be visited.
+    -->
+    <form name="demo-access" netlify netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="organization" />
+      <input type="text" name="bot-field" />
+    </form>
+  </body>
+</html>
