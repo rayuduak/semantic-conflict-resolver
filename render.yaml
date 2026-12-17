@@ -1,0 +1,48 @@
+# ============================================================
+#  Render.com deployment — FastAPI backend
+#
+#  Render is used instead of Netlify for the backend because the
+#  service is long-running and stateful: an in-memory NetworkX
+#  graph, a 2-second telemetry loop, and a persistent WebSocket
+#  at /ws/telemetry. Render supports all three; Netlify does not.
+#
+#  Deploy:
+#    1. Render dashboard → New → Blueprint
+#    2. Point it at this repository; it reads this file.
+#    3. Copy the resulting https://<name>.onrender.com URL.
+#    4. Set VITE_API_URL to that URL in Netlify, then redeploy
+#       the frontend (VITE_* vars are baked in at build time).
+#
+#  Free-tier caveat: the instance sleeps after ~15 minutes idle
+#  and takes ~50s to wake. The WebSocket reconnects on its own,
+#  but the first load after idle is slow. Upgrade to Starter to
+#  remove this if you are demoing live.
+#
+#  Worth knowing: state lives in memory, so a restart or redeploy
+#  resets the simulation. That is fine for a demo and is exactly
+#  what the Neo4j / RDF GraphDB production path addresses.
+# ============================================================
+
+services:
+  - type: web
+    name: semantic-conflict-resolver-api
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+
+    buildCommand: pip install -r backend/requirements.txt
+
+    # Render injects $PORT; binding to it is mandatory.
+    # Single worker is REQUIRED: the orchestrator state is
+    # in-process, so multiple workers would each hold a divergent
+    # copy of the graph and clients would see inconsistent state.
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 1
+
+    healthCheckPath: /health
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.4"
+      - key: PYTHONUNBUFFERED
+        value: "1"
