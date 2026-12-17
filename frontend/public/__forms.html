@@ -11,14 +11,30 @@
       rendered at runtime is invisible to it, so this static stub is
       what actually registers "demo-access" with Netlify Forms.
 
+      Notes on the markup below, both of which matter:
+        * data-netlify="true" is used rather than a bare `netlify`
+          attribute, which the parser can skip.
+        * The form is NOT `hidden`, and fields are visually hidden via
+          CSS instead. A `hidden` attribute on the form element can
+          cause the parser to ignore it entirely.
+        * The hidden form-name input must match the `name` attribute.
+
       The React landing page posts to this same form name. This page is
       never linked and is not meant to be visited.
     -->
-    <form name="demo-access" netlify netlify-honeypot="bot-field" hidden>
-      <input type="text" name="name" />
-      <input type="email" name="email" />
-      <input type="text" name="organization" />
-      <input type="text" name="bot-field" />
+    <form
+      name="demo-access"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      style="position: absolute; left: -9999px"
+    >
+      <input type="hidden" name="form-name" value="demo-access" />
+      <label>Name <input type="text" name="name" /></label>
+      <label>Email <input type="email" name="email" /></label>
+      <label>Organization <input type="text" name="organization" /></label>
+      <label>Bot field <input type="text" name="bot-field" /></label>
+      <button type="submit">Submit</button>
     </form>
   </body>
 </html>

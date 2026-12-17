@@ -6,6 +6,32 @@
     <title>Ericsson SMO | Autonomous RAN Semantic Conflict Resolver</title>
   </head>
   <body class="antialiased selection:bg-[#0082F0]/30">
+    <!--
+      Static registration of the "demo-access" form.
+
+      Netlify's build bot detects forms by parsing deployed HTML. The
+      real form is rendered by React at runtime (AccessGate.jsx), which
+      the bot never sees, so this copy is what registers the form and
+      its fields. It is positioned off-screen rather than given a
+      `hidden` attribute, which the parser can skip.
+    -->
+    <form
+      name="demo-access"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      style="position: absolute; left: -9999px; top: -9999px"
+      aria-hidden="true"
+      tabindex="-1"
+    >
+      <input type="hidden" name="form-name" value="demo-access" />
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="organization" />
+      <input type="text" name="bot-field" />
+      <button type="submit" tabindex="-1">Submit</button>
+    </form>
+
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
