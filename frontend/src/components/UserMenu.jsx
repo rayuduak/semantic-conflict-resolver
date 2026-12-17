@@ -15,6 +15,7 @@ import {
   Moon,
   Monitor,
 } from 'lucide-react'
+import { clearDemoAccess } from './AccessGate.jsx'
 
 const THEME_OPTIONS = [
   { id: 'light', label: 'Light', icon: Sun },
@@ -208,7 +209,13 @@ export default function UserMenu({
                   onClick={() => {
                     setMenuOpen(false)
                     setSignedOutBanner(true)
-                    setTimeout(() => setSignedOutBanner(false), 3000)
+                    // Clear the AccessGate grant, then reload so the app
+                    // remounts and AccessGate shows the login form again.
+                    // The brief delay lets the banner render first.
+                    setTimeout(() => {
+                      clearDemoAccess()
+                      window.location.reload()
+                    }, 900)
                   }}
                   className="w-full px-3.5 py-2 text-left text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50 flex items-center gap-2.5"
                 >
@@ -223,7 +230,7 @@ export default function UserMenu({
       {/* Transient Sign-Out Notice */}
       {signedOutBanner && (
         <div className="fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-lg bg-white dark:bg-[#0F223D] border border-[#0082F0] text-xs text-slate-800 dark:text-sky-200 shadow-xl">
-          Demo Mode: Authenticated as <strong>{userName}</strong> (read/write SMO privileges active).
+          Signing out&hellip; returning to the sign-in page.
         </div>
       )}
 

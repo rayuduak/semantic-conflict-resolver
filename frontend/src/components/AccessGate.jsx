@@ -1,7 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { RadioTower, ShieldCheck, Loader2, AlertCircle, RefreshCw } from 'lucide-react'
 
-const STORAGE_KEY = 'smo_demo_access'
+// Exported so other components (e.g. the Sign Out menu item) clear the
+// same keys this gate checks, instead of duplicating the literals.
+export const STORAGE_KEY = 'smo_demo_access'
+export const USER_KEY = 'smo_demo_user'
+
+/** Revoke demo access. The caller reloads to re-render the gate. */
+export function clearDemoAccess() {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(USER_KEY)
+  } catch {
+    /* storage unavailable — a reload still re-gates the session */
+  }
+}
 
 /**
  * Free / consumer mail providers rejected in favour of a work address.
@@ -179,7 +192,7 @@ export default function AccessGate({ children }) {
       } finally {
         try {
           localStorage.setItem(STORAGE_KEY, 'granted')
-          localStorage.setItem('smo_demo_user', trimmedName)
+          localStorage.setItem(USER_KEY, trimmedName)
         } catch {
           /* private browsing — access is still granted for this session */
         }
