@@ -1,0 +1,183 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix ran:    <http://ericsson.com/ontology/ran#> .
+@prefix tmf921: <http://tmforum.org/ontology/TMF921#> .
+
+<http://ericsson.com/ontology/ran>
+    a owl:Ontology ;
+    rdfs:label "Ericsson Autonomous RAN Semantic Conflict Ontology"@en ;
+    rdfs:comment "W3C OWL/Turtle ontology combining O-RAN SMO topology, network slicing, and TM Forum TMF921 Intent Management to detect and resolve semantic conflicts across competing rApp agents."@en ;
+    owl:versionInfo "1.0.0" .
+
+# =============================================================================
+# Core Domain Classes
+# =============================================================================
+
+ran:CellSite
+    a owl:Class ;
+    rdfs:label "5G NR Cell Site / Sector"@en ;
+    rdfs:comment "Physical or virtualized 5G gNodeB cell sector managed via O-RAN O1/E2 interfaces."@en .
+
+ran:GeoZone
+    a owl:Class ;
+    rdfs:label "Geographic Zone"@en ;
+    rdfs:comment "Logical urban radio coverage zone (Downtown, Stadium, Hospital, Residential) used for policy and SLA scoping."@en .
+
+ran:NetworkSlice
+    a owl:Class ;
+    rdfs:label "5G Network Slice"@en ;
+    rdfs:comment "End-to-end isolated logical network (eMBB, URLLC, mMTC) bound to enterprise SLA thresholds."@en .
+
+ran:EnterpriseCustomer
+    a owl:Class ;
+    rdfs:label "Enterprise Customer"@en ;
+    rdfs:comment "B2B enterprise tenant subscribing to one or more 5G network slices with contractual SLA penalties."@en .
+
+tmf921:Intent
+    a owl:Class ;
+    rdfs:label "TMF921 Intent"@en ;
+    rdfs:comment "TM Forum TMF921 declarative service or resource intent specifying target KPI expectations and priority weights."@en .
+
+ran:rAppAgent
+    a owl:Class ;
+    rdfs:label "O-RAN rApp Agent"@en ;
+    rdfs:comment "Autonomous Non-RT RIC microservice proposing RAN configuration changes toward a localized objective."@en .
+
+ran:ConfigAction
+    a owl:Class ;
+    rdfs:label "RAN Configuration Action"@en ;
+    rdfs:comment "Proposed O1/A1 control action (e.g. CELL_SLEEP, POWER_BOOST, POWER_REDUCTION, TILT_UP, TILT_DOWN, HANDOVER_OFFLOAD) targeting a CellSite."@en .
+
+ran:SemanticConflict
+    a owl:Class ;
+    rdfs:label "Inferred Semantic Conflict"@en ;
+    rdfs:comment "Reified conflict descriptor produced by deterministic ontology inference rules between competing ConfigActions."@en .
+
+# =============================================================================
+# Object Properties (Topology, Intent Binding & Conflict Relations)
+# =============================================================================
+
+ran:locatedInZone
+    a owl:ObjectProperty ;
+    rdfs:label "locatedInZone"@en ;
+    rdfs:domain ran:CellSite ;
+    rdfs:range ran:GeoZone .
+
+ran:hasNeighbor
+    a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "hasNeighbor"@en ;
+    rdfs:comment "Symmetric RF adjacency / Xn handover neighbor relationship between two CellSites."@en ;
+    rdfs:domain ran:CellSite ;
+    rdfs:range ran:CellSite .
+
+ran:servesSlice
+    a owl:ObjectProperty ;
+    rdfs:label "servesSlice"@en ;
+    rdfs:domain ran:CellSite ;
+    rdfs:range ran:NetworkSlice .
+
+ran:ownedByCustomer
+    a owl:ObjectProperty ;
+    rdfs:label "ownedByCustomer"@en ;
+    rdfs:domain ran:NetworkSlice ;
+    rdfs:range ran:EnterpriseCustomer .
+
+tmf921:appliesToSlice
+    a owl:ObjectProperty ;
+    rdfs:label "appliesToSlice"@en ;
+    rdfs:domain tmf921:Intent ;
+    rdfs:range ran:NetworkSlice .
+
+tmf921:appliesToZone
+    a owl:ObjectProperty ;
+    rdfs:label "appliesToZone"@en ;
+    rdfs:domain tmf921:Intent ;
+    rdfs:range ran:GeoZone .
+
+ran:proposesAction
+    a owl:ObjectProperty ;
+    rdfs:label "proposesAction"@en ;
+    rdfs:domain ran:rAppAgent ;
+    rdfs:range ran:ConfigAction .
+
+ran:targetsCell
+    a owl:ObjectProperty ;
+    rdfs:label "targetsCell"@en ;
+    rdfs:domain ran:ConfigAction ;
+    rdfs:range ran:CellSite .
+
+ran:secondaryCell
+    a owl:ObjectProperty ;
+    rdfs:label "secondaryCell"@en ;
+    rdfs:comment "Optional handover target or neighbor CellSite affected by a ConfigAction."@en ;
+    rdfs:domain ran:ConfigAction ;
+    rdfs:range ran:CellSite .
+
+ran:CONFLICTS_WITH
+    a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "CONFLICTS_WITH"@en ;
+    rdfs:comment "Inferred semantic conflict edge connecting two incompatible ConfigAction nodes (or a ConfigAction and a violated TMF921 Intent)."@en ;
+    rdfs:domain ran:ConfigAction ;
+    rdfs:range owl:Thing .
+
+# =============================================================================
+# Datatype Properties (Telemetry, SLA & Utility Attributes)
+# =============================================================================
+
+ran:cellId            a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:string .
+ran:sectorName        a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:string .
+ran:pci               a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:integer .
+ran:txPowerDbm        a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:decimal .
+ran:tiltDeg           a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:decimal .
+ran:prbLoadPct        a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:decimal .
+ran:sinrDb            a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:decimal .
+ran:latencyMs         a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:decimal .
+ran:energyWatts       a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:decimal .
+ran:sleepState        a owl:DatatypeProperty ; rdfs:domain ran:CellSite ; rdfs:range xsd:boolean .
+
+ran:zoneType          a owl:DatatypeProperty ; rdfs:domain ran:GeoZone ; rdfs:range xsd:string .
+ran:priorityTier      a owl:DatatypeProperty ; rdfs:domain ran:GeoZone ; rdfs:range xsd:integer .
+
+ran:sliceType         a owl:DatatypeProperty ; rdfs:domain ran:NetworkSlice ; rdfs:range xsd:string .
+ran:targetLatencyMs   a owl:DatatypeProperty ; rdfs:domain ran:NetworkSlice ; rdfs:range xsd:decimal .
+ran:minThroughputMbps a owl:DatatypeProperty ; rdfs:domain ran:NetworkSlice ; rdfs:range xsd:decimal .
+ran:slaPenaltyUsdPerMin a owl:DatatypeProperty ; rdfs:domain ran:NetworkSlice ; rdfs:range xsd:decimal .
+
+ran:customerTier      a owl:DatatypeProperty ; rdfs:domain ran:EnterpriseCustomer ; rdfs:range xsd:string .
+
+tmf921:targetMetric   a owl:DatatypeProperty ; rdfs:domain tmf921:Intent ; rdfs:range xsd:string .
+tmf921:thresholdValue a owl:DatatypeProperty ; rdfs:domain tmf921:Intent ; rdfs:range xsd:decimal .
+tmf921:priorityWeight a owl:DatatypeProperty ; rdfs:domain tmf921:Intent ; rdfs:range xsd:decimal .
+
+ran:actionType        a owl:DatatypeProperty ; rdfs:domain ran:ConfigAction ; rdfs:range xsd:string .
+ran:deltaValue        a owl:DatatypeProperty ; rdfs:domain ran:ConfigAction ; rdfs:range xsd:decimal .
+ran:energyDeltaWatts  a owl:DatatypeProperty ; rdfs:domain ran:ConfigAction ; rdfs:range xsd:decimal .
+ran:slaRiskUsdPerMin  a owl:DatatypeProperty ; rdfs:domain ran:ConfigAction ; rdfs:range xsd:decimal .
+ran:actionStatus      a owl:DatatypeProperty ; rdfs:domain ran:ConfigAction ; rdfs:range xsd:string .
+
+ran:conflictRuleId    a owl:DatatypeProperty ; rdfs:domain ran:ConfigAction ; rdfs:range xsd:string .
+ran:conflictSeverity  a owl:DatatypeProperty ; rdfs:domain ran:ConfigAction ; rdfs:range xsd:string .
+
+# =============================================================================
+# Deterministic Conflict Inference Rules (Implemented in graph_engine.py)
+# =============================================================================
+# Rule R1 (R1_TX_SLEEP_VS_COVERAGE_SLA):
+#   (?a1 ran:actionType "CELL_SLEEP"|"POWER_REDUCTION") ^ (?a1 ran:targetsCell ?c) ^
+#   [(?c ran:servesSlice ?s) ^ (?i tmf921:appliesToSlice ?s) ^ (criticalSLA ?s)
+#    OR (?c ran:hasNeighbor ?n) ^ (?a2 ran:targetsCell ?n) ^ (?a2 ran:actionType "POWER_BOOST"|"TILT_UP"|"HANDOVER_OFFLOAD")]
+#   => (?a1 ran:CONFLICTS_WITH ?a2_or_Intent)
+#
+# Rule R2 (R2_INTER_CELL_PCI_INTERFERENCE):
+#   (?a1 ran:actionType "POWER_BOOST"|"TILT_UP") ^ (?a1 ran:targetsCell ?c1) ^
+#   (?c1 ran:hasNeighbor ?c2) ^
+#   [(?a2 ran:targetsCell ?c2) ^ (?a2 ran:actionType "POWER_BOOST"|"TILT_UP")
+#    OR (?c2 ran:servesSlice ?s) ^ (?s ran:sliceType "URLLC"|"eMBB-VIP") ^ (?c2 ran:sinrDb < 14.0)]
+#   => (?a1 ran:CONFLICTS_WITH ?a2_or_Intent)
+#
+# Rule R3 (R3_MLB_HANDOVER_PINGPONG):
+#   (?a1 ran:actionType "HANDOVER_OFFLOAD"|"TILT_DOWN") ^ (?a1 ran:targetsCell ?c1) ^
+#   (?a1 ran:secondaryCell ?c2) ^ (?a2 ran:targetsCell ?c2) ^
+#   (?a2 ran:actionType "CELL_SLEEP"|"POWER_REDUCTION"|"TILT_UP"|"HANDOVER_OFFLOAD")
+#   => (?a1 ran:CONFLICTS_WITH ?a2)
